@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Digital electronics lab simulator modeled on the DEL 009 trainer. Wire logic gates, flip-flops, comparators, adders, decoders and seven-segment displays. Arabic interface.">
+<title>Digital Electronic Lab – DEL 009</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:radial-gradient(circle at top,#193d32 0,#101d19 55%,#0b1210 100%);color:#f3f7f4;font-family:'Tajawal',Tahoma,sans-serif;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px)}
+.credit{max-width:1000px;margin:12px auto;padding:14px;text-align:center;border:1px solid #c9a65f;border-radius:16px;background:linear-gradient(145deg,#203b31,#10221b);box-shadow:0 8px 24px #0005}
+.credit b{display:block;font-size:clamp(18px,3.5vw,26px);color:#f0c35c}
+.credit span{color:#d9b77a;font-size:13px;direction:ltr;display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto;max-width:1100px;padding:10px;border:1px solid #315748;border-radius:16px;background:#10221ddd;box-shadow:0 6px 20px #0004}
+button,select{font-family:inherit;font-weight:800;font-size:16px;color:#fff;background:#24513f;border:1px solid #80aa92;border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;box-shadow:0 3px 0 #0a2118;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:4px solid #ffd166;outline-offset:3px}
+button.on{background:#a56c29}
+button:focus-visible,select:focus-visible{outline:3px solid #f1c47f}
+.hint{text-align:center;font-size:16px;color:#f4f7e9;min-height:48px;margin:10px auto;line-height:1.8;max-width:1000px;padding:10px 14px;border:1px solid #547b66;border-radius:14px;background:#183529}
+.wrap{max-width:1200px;margin:auto;background:linear-gradient(145deg,#d1b17e,#947044);border:5px solid #6e4b28;border-radius:18px;padding:5px;overflow:auto;box-shadow:0 12px 30px #0006}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;border-radius:8px;background:linear-gradient(135deg,#0a6e4d,#065a40)}
+text{font-family:Tahoma,Arial,sans-serif;fill:#eafff2}
+.port{cursor:pointer;touch-action:manipulation}.port:hover{stroke:#fff;stroke-width:4}.port.out,.port.in{r:11px;stroke-width:3}.port.out{filter:drop-shadow(0 0 3px #ffe28a)}.port.in{filter:drop-shadow(0 0 3px #8bdcff)}
+.port.out{fill:#ffd34e}.port.in{fill:#56c5f2}
+.wire{fill:none;stroke-width:8;stroke-linecap:round;cursor:pointer;pointer-events:stroke}.wire:hover{stroke-width:12}
+.foot{max-width:1000px;margin:14px auto 24px;text-align:center;color:#d9c18e;font-size:13px}
+@media (orientation:landscape) and (max-height:500px){
+.credit{margin:4px auto;padding:6px}.credit b{font-size:15px}.credit span{display:none}
+.toolbar{margin:4px}.toolbar button,.toolbar select{padding:4px 7px;font-size:12px}
+.hint{display:none}.foot{display:none}
+.wrap{padding:2px;border-width:4px}
+svg{width:auto;height:calc(100vh - 130px);min-height:200px;max-width:100%;margin:0 auto}
+}
+.port-hit{cursor:pointer;touch-action:manipulation}.port-hit:focus{outline:none}
+svg{touch-action:pan-x pan-y}
+#status{font-size:17px;font-weight:700;line-height:1.8}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a2118}
+button.on{background:#a66b25;border-color:#f0c36a}
+button:disabled{opacity:.5}
+@media(max-width:600px){
+  body{padding-left:4px;padding-right:4px}
+  .credit{margin:6px auto;padding:10px}
+  .toolbar{gap:7px;padding:8px;margin:8px auto}
+  .toolbar button,.toolbar select{flex:1 1 calc(50% - 8px);font-size:14px;min-height:46px;padding:9px 7px}
+  .hint{font-size:14px;padding:9px;margin:8px auto}
+  .wrap{border-width:3px;padding:3px}
+  svg{min-width:900px}
+}
+</style>
+</head>
+<body>
+
+<div class="credit" role="note">
+  <b>إعداد الطالب المهندس سيف فارس خلف</b>
+  <span>Prepared by: Student Engineer Saif Fares Khalaf</span>
+</div>
+
+<div class="toolbar">
+  <button id="powerBtn" class="on">⏻ الطاقة: تشغيل</button>
+  <button id="runBtn" class="on">▶ تشغيل المحاكاة</button>
+  <button id="stopBtn">Ⅱ إيقاف</button>
+  <select id="freq" aria-label="تردد مولد النبضات">
+    <option>1 Hz</option><option>10 Hz</option><option>100 Hz</option>
+    <option>1 KHz</option><option>10 KHz</option><option>100 KHz</option>
+  </select>
+  <button id="pulseBtn">نبضة CLK يدوية</button>
+  <button id="undoBtn">↶ تراجع عن آخر سلك</button>\n  <button id="cancelBtn">إلغاء التوصيل</button>\n  <button id="clearBtn">مسح الأسلاك</button>
+  <button id="resetBtn">إعادة ضبط</button>
+</div>
+<div class="hint" id="status">طريقة التوصيل: لمسة واحدة على الدائرة الصفراء عند خرج السويتش، ثم لمسة واحدة على الدائرة الزرقاء عند مدخل البوابة. للمسح اضغط على السلك نفسه.</div>
+
+<div class="wrap">
+  <svg id="lab" viewBox="0 0 1200 900" role="application" aria-label="لوحة مختبر الإلكترونيات الرقمية DEL 009"></svg>
+</div>
+
+<div class="foot">إعداد الطالب المهندس سيف فارس خلف · Prepared by Student Engineer Saif Fares Khalaf</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg', svg=$('lab');
+const COL=['#ffcf55','#5dd6ff','#ff7a7a','#b8a0ff','#9dffb0'];
+const GF={AND:(a,b)=>a&b,OR:(a,b)=>a|b,NOT:a=>1-a,NAND:(a,b)=>1-(a&b),NOR:(a,b)=>1-(a|b),XOR:(a,b)=>a^b};
+const bits=(g,p)=>[0,1,2,3].reduce((s,i)=>s+(g(p+i)<<i),0);
+const BLK={
+  CMP:{fn:g=>{const a=bits(g,'A'),b=bits(g,'B');return{GT:+(a>b),EQ:+(a===b),LT:+(a<b)};}},
+  ADD:{fn:g=>{let s=g('CIN');const o={};for(let i=0;i<4;i++){const t=g('A'+i)+g('B'+i)+s;o['S'+i]=t&1;s=t>>1;}o.COUT=s;return o;}},
+  DEC:{fn:g=>{const n=g('A')+2*g('B')+4*g('C')+8*g('D');const o={};for(let i=0;i<10;i++)o['Y'+i]=+(n===i);return o;}},
+  ENC:{fn:g=>{let n=0;for(let i=0;i<10;i++)if(g('I'+i))n=i;return{A:n&1,B:(n>>1)&1,C:(n>>2)&1,D:(n>>3)&1};}}
+};
+const range=(p,n)=>Array.from({length:n},(_,i)=>p+i);
+
+let power=true, running=true, wires=[], V={}, pending=null, pulses=0, timer=null;
+const comps=[];
+function mk(o){const c=Object.assign({s:0,q:0,pc:0,ins:{},outs:{}},o);c.id='c'+comps.length;comps.push(c);return c;}
+
+// --- Layout: switches left, LEDs right, gates centre, flip-flops, blocks and displays bottom
+for(let i=0;i<12;i++) mk({t:'sw',label:'SW'+(i+1),x:20,y:60+i*36,w:40,h:26,outs:{Q:[46,13]}});
+for(let i=0;i<12;i++) mk({t:'led',label:'LED'+(i+1),x:1120,y:60+i*36,w:40,h:26,ins:{in:[-6,13]}});
+[['AND',8],['OR',8],['NOT',12],['NAND',8],['NOR',8],['XOR',4]].forEach(([k,n],col)=>{
+  for(let r=0;r<n;r++){
+    const ins=k==='NOT'?{A:[-6,14]}:{A:[-6,8],B:[-6,20]};
+    mk({t:'gate',k,label:k,x:250+col*115,y:50+r*34,w:56,h:28,ins,outs:{Y:[62,14]}});
+  }
+});
+for(let i=0;i<4;i++) mk({t:'ff',k:'JK',label:'JK',x:250+i*110,y:500,w:90,h:66,
+  ins:{J:[-6,16],K:[-6,36],CLK:[-6,56]},outs:{Q:[96,16],Qn:[96,56]}});
+for(let i=0;i<4;i++) mk({t:'ff',k:'D',label:'D',x:690+i*110,y:500,w:90,h:66,
+  ins:{D:[-6,20],CLK:[-6,50]},outs:{Q:[96,20],Qn:[96,50]}});
+mk({t:'clk',label:'CLK',x:20,y:500,w:40,h:26,outs:{Q:[46,13]}});
+function blk(k,x,y,ins,outs,w,label){
+  const h=Math.max(ins.length,outs.length)*15+26, I={}, O={};
+  ins.forEach((n,i)=>I[n]=[-6,18+i*15]); outs.forEach((n,i)=>O[n]=[w+6,18+i*15]);
+  mk({t:'blk',k,label,x,y,w,h,ins:I,outs:O});
+}
+blk('CMP',40,640,[...range('A',4).map(i=>'A'+i),...range('B',4).map(i=>'B'+i)],['GT','EQ','LT'],150,'4-bit Comparator');
+blk('ADD',230,640,['CIN',...range('A',4).map(i=>'A'+i),...range('B',4).map(i=>'B'+i)],['S0','S1','S2','S3','COUT'],150,'4-bit Full Adder');
+blk('DEC',420,640,['A','B','C','D'],range('Y',10).map(i=>'Y'+i),150,'BCD → Decimal');
+blk('ENC',610,640,range('I',10).map(i=>'I'+i),['A','B','C','D'],150,'Decimal → BCD');
+mk({t:'seg',label:'7-Seg 1',x:800,y:640,w:150,h:100,ins:{b0:[-6,20],b1:[-6,40],b2:[-6,60],b3:[-6,80]}});
+mk({t:'seg',label:'7-Seg 2',x:980,y:640,w:150,h:100,ins:{b0:[-6,20],b1:[-6,40],b2:[-6,60],b3:[-6,80]}});
+
+// --- Simulation
+function getIn(c,n){
+  if(!power)return 0;
+  const w=wires.find(w=>w.to===c.id+'.'+n);
+  return w?(V[w.from]||0):0;
+}
+function step(){
+  if(!power){for(const k in V)V[k]=0;return;}
+  for(let it=0;it<60;it++){
+    let ch=false;
+    for(const c of comps){
+      let o={};
+      if(c.t==='sw'||c.t==='clk') o={Q:c.s};
+      else if(c.t==='gate'){const f=GF[c.k];o={Y:c.k==='NOT'?f(getIn(c,'A')):f(getIn(c,'A'),getIn(c,'B'))};}
+      else if(c.t==='ff'){
+        const clk=getIn(c,'CLK');
+        if(clk&&!c.pc){
+          if(c.k==='D') c.q=getIn(c,'D');
+          else{const J=getIn(c,'J'),K=getIn(c,'K');if(J&&K)c.q^=1;else if(J)c.q=1;else if(K)c.q=0;}
+          ch=true;
+        }
+        c.pc=clk; o={Q:c.q,Qn:c.q^1};
+      }
+      else if(c.t==='blk') o=BLK[c.k].fn(n=>getIn(c,n));
+      for(const k in o){const key=c.id+'.'+k;if(V[key]!==o[k]){V[key]=o[k];ch=true;}}
+    }
+    if(!ch)break;
+  }
+}
+function pulse(){
+  if(!power)return;
+  const clk=comps.find(c=>c.t==='clk');
+  clk.s=1;step();clk.s=0;step();
+  pulses++;$('status').textContent='نبضات CLK: '+pulses;
+  render();
+}
+
+// --- Drawing
+function pos(key){
+  const [cid,n]=key.split('.');const c=comps.find(c=>c.id===cid);if(!c)return null;
+  const p=c.ins[n]||c.outs[n];return p?[c.x+p[0],c.y+p[1]]:null;
+}
+function port(c,n,p,d){
+  const x=c.x+p[0],y=c.y+p[1];
+  const lx=d==='in'?x+9:x-9, anc=d==='in'?'start':'end';
+  return `<circle class="port-hit" data-p="${c.id}.${n}" data-d="${d}" cx="${x}" cy="${y}" r="23" fill="transparent" stroke="transparent" pointer-events="all"/>`+
+         `<circle class="port ${d}" data-p="${c.id}.${n}" data-d="${d}" cx="${x}" cy="${y}" r="13" stroke="#000" stroke-width="2.5" pointer-events="none"/>`+
+         `<text x="${lx}" y="${y+4}" font-size="10" font-weight="bold" text-anchor="${anc}" pointer-events="none">${n}</text>`;
+}
+function compSVG(c){
+  let fill={sw:'#0c1f17',clk:'#1b2e28',gate:'#d6e4dc',ff:'#2c4a40',blk:'#e8efe9',seg:'#111'}[c.t];
+  if(c.t==='led') fill=(power&&getIn(c,'in'))?'#ff3333':'#3a1111';
+  let s=`<g data-c="${c.id}"><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="5" fill="${fill}" stroke="#04110b" stroke-width="2"/>`;
+  const dark=(c.t==='gate'||c.t==='blk');
+  let lab=c.label;
+  if(c.t==='sw') lab=c.label+' : '+c.s;
+  if(c.t==='ff') lab=c.label+' FF  Q='+c.q;
+  if(c.t==='seg'){
+    const v=[0,1,2,3].reduce((a,i)=>a+(getIn(c,'b'+i)<<i),0).toString(16).toUpperCase();
+    s+=`<text x="${c.x+c.w/2}" y="${c.y+c.h/2+16}" text-anchor="middle" font-size="46" font-weight="900" fill="#ff4545">${power?v:'0'}</text>`;
+    lab=c.label;
+  }
+  if(lab) s+=`<text x="${c.x+c.w/2}" y="${c.y+(c.t==='blk'?13:c.h/2+4)}" text-anchor="middle" font-size="${c.t==='blk'?11:12}" font-weight="700" fill="${dark?'#000000':'#eafff2'}">${lab}</text>`;
+  for(const n in c.ins) s+=port(c,n,c.ins[n],'in');
+  for(const n in c.outs) s+=port(c,n,c.outs[n],'out');
+  return s+'</g>';
+}
+function render(){
+  let h=`<text x="600" y="30" text-anchor="middle" font-size="22" font-weight="900">DEL 009 — Digital Electronic Lab</text>`;
+  wires.forEach((w,i)=>{
+    const a=pos(w.from),b=pos(w.to);if(!a||!b)return;
+    const on=power&&V[w.from];
+    h+=`<path class="wire" data-w="${i}" d="M${a[0]} ${a[1]} C${a[0]+60} ${a[1]} ${b[0]-60} ${b[1]} ${b[0]} ${b[1]}" stroke="${on?'#ff3d3d':COL[i%5]}"/>`;
+  });
+  comps.forEach(c=>h+=compSVG(c));
+  if(pending){const a=pos(pending);if(a)h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${lastX}" y2="${lastY}" stroke="#fff" stroke-dasharray="6 4" stroke-width="3"/>`;}
+  svg.innerHTML=h;
+  $('powerBtn').textContent=power?'⏻ الطاقة: تشغيل':'⏻ الطاقة: إيقاف';
+  $('powerBtn').classList.toggle('on',power);
+  $('runBtn').classList.toggle('on',running);
+  $('stopBtn').classList.toggle('on',!running);
+}
+
+// --- Interaction
+let lastX=0,lastY=0;
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return q;}
+svg.addEventListener('pointermove',e=>{if(pending){const q=svgPt(e);lastX=q.x;lastY=q.y;render();}});
+svg.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.p){
+    if(!power)return;
+    const key=t.dataset.p,d=t.dataset.d;
+    if(!pending){
+      if(d==='out'){
+        pending=key;
+        $('status').textContent='تم اختيار الخرج. هسه اضغط لمسة وحدة على الدائرة الزرقاء عند مدخل البوابة.';
+      } else {
+        $('status').textContent='ابدأ من الدائرة الصفراء (خرج السويتش)، وبعدها اختار الدائرة الزرقاء (دخل البوابة).';
+      }
+    } else if(d==='in'){
+      if(wires.some(w=>w.from===pending && w.to===key)){
+        pending=null;
+        $('status').textContent='هذا السلك موصول مسبقاً.';
+      } else {
+        wires=wires.filter(w=>w.to!==key);
+        wires.push({from:pending,to:key});pending=null;
+        $('status').textContent='✓ تم التوصيل بنجاح. اضغط السويتش لتغيير 0 و1.';
+      }
+    } else {
+      pending=key;
+      $('status').textContent='غيّرنا نقطة البداية. اختار الآن مدخل أزرق.';
+    }
+    step();render();return;
+  }
+  if(t.dataset&&t.dataset.w!==undefined){
+    wires.splice(+t.dataset.w,1);pending=null;step();render();
+    $('status').textContent='تم حذف السلك.';return;
+  }
+  const g=t.closest&&t.closest('[data-c]');
+  if(g){
+    const c=comps.find(x=>x.id===g.dataset.c);
+    if(c.t==='sw'&&power){c.s^=1;}
+    else if(c.t==='clk'){pulse();return;}
+  }
+  pending=null;step();render();
+});
+
+// --- Controls
+function restartClock(){
+  clearInterval(timer);
+  if(!running)return;
+  const f={'1 Hz':1,'10 Hz':10,'100 Hz':100,'1 KHz':1000,'10 KHz':10000,'100 KHz':100000}[$('freq').value];
+  timer=setInterval(pulse,Math.max(50,1000/f));
+}
+$('powerBtn').onclick=()=>{power=!power;if(!power)pending=null;step();render();};
+$('runBtn').onclick=()=>{running=true;restartClock();render();};
+$('stopBtn').onclick=()=>{running=false;restartClock();render();};
+$('freq').onchange=restartClock;
+$('pulseBtn').onclick=pulse;
+$('undoBtn').onclick=()=>{if(wires.length){wires.pop();step();render();$('status').textContent='تم التراجع عن آخر توصيل.';}else{$('status').textContent='ماكو أسلاك حتى نتراجع عنها.';}};
+$('cancelBtn').onclick=()=>{pending=null;render();$('status').textContent='تم إلغاء التوصيل الجاري. ابدأ من خرج أصفر.';};
+$('clearBtn').onclick=()=>{wires=[];pending=null;step();render();$('status').textContent='تم مسح كل الأسلاك.';};
+$('resetBtn').onclick=()=>{
+  comps.forEach(c=>{if(c.t==='sw')c.s=0;if(c.t==='ff'){c.q=0;c.pc=0;}});
+  pulses=0;pending=null;step();render();$('status').textContent='تمت إعادة الضبط.';
+};
+
+step();render();restartClock();
+</script>
+</body>
+</html>
